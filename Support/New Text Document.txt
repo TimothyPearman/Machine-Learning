@@ -1,0 +1,78 @@
+observation unit - one machine-day record
+target - 
+metadata - 
+
+
+
+
+
+
+
+
+
+
+
+
+
+
+////////////////////////////////////////////////////////////////////////////
+
+What “inspect” means
+For Task 1A, inspect is checking the loaded dataset itself:
+
+Dimensions: number of rows and columns.
+Column names and data types: numeric, categorical, datetime, IDs.
+First few records: confirm the data looks plausible.
+Missing values: count them.
+Target distribution: count 0 and 1 outcomes.
+Date range: earliest and latest timestamp.
+Machine count: number of unique machines.
+Potential identifier variables: record_id, machine_id, timestamp.
+For example:
+
+print("Shape:", df.shape)
+display(df.head())
+display(df.dtypes)
+display(df.isna().sum().to_frame("missing_count"))
+print("Target counts:\n", df["failure_next_7d"].value_counts(dropna=False))
+print("Unique machines:", df["machine_id"].nunique())
+print("Date range:", df["timestamp"].min(), "to", df["timestamp"].max())
+
+Convert the timestamp to a real datetime for inspection:
+
+df["timestamp"] = pd.to_datetime(df["timestamp"], errors="coerce")
+
+print("Invalid timestamp values:", df["timestamp"].isna().sum())
+
+What “consult the documentation workbook” means
+Consulting the workbook means reading the documentation sheets and using them to understand the dataset:
+
+Overview: background, observation period, expected machine and record counts.
+Data Dictionary: each column’s meaning and data type.
+Expected Schema: permitted values or ranges and the expected columns.
+You should compare:
+
+Documentation machine/record counts with values calculated from the CSV.
+Documented columns with df.columns.
+Documented data types with df.dtypes.
+Documented target meaning with the values in failure_next_7d.
+Documented date, identifier and category definitions with the CSV values.
+For example:
+
+print("CSV columns:\n", df.columns.tolist())
+print("Unique machines:", df["machine_id"].nunique())
+print("CSV development rows:", len(df))
+
+print("Target values:", sorted(df["failure_next_7d"].dropna().unique()))
+print("Target percentages:")
+display(df["failure_next_7d"].value_counts(normalize=True).mul(100).round(2))
+
+Required distinction
+In your response, separate:
+
+Identifiers: record_id, machine_id
+Temporal metadata: timestamp
+Predictors: available operational and contextual measurements
+Outcome: failure_next_7d
+Future-only fields: variables such as future_alarm_count_7d and days_to_failure, which must not be used as predictors
+Task 1A establishes understanding and evidence. Detailed cleaning belongs in Task 1B, while feature selection and pipeline design belong in Task 1C.
